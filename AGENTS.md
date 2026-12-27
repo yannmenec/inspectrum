@@ -18,6 +18,7 @@ Codex, Cursor, Gemini CLI) who wants to stop copy-pasting plans between them.
 - v0.1 = plan-only review. v0.2+ extends to code/PR review and more reviewer
   backends (Kimi, Qwen, Ollama, OpenRouter). Stay inside the current scope
   unless an ADR or PR explicitly opens a new surface.
+- Out of scope today: code or PR review, running the reviewed plan, git operations from inside the tool, UI, SaaS, database, cloud sync, Windows.
 
 ## Setup & dev loop
 
@@ -76,6 +77,7 @@ Codex, Cursor, Gemini CLI) who wants to stop copy-pasting plans between them.
 
 ## Security & safety
 
+- This repository is public: never commit agent memory, session transcripts or personal data.
 - Never read or commit `.env*`, `**/secrets/**`, `**/credentials*`.
 - Reviewer CLIs are spawned via `child_process` with arguments as an **array**, never a shell string. No `shell: true`.
 - Treat `plan` and `context` inputs as untrusted: truncate to caps before piping to subprocesses or to disk.
@@ -88,55 +90,7 @@ Codex, Cursor, Gemini CLI) who wants to stop copy-pasting plans between them.
 - Conventional Commits. One logical change per commit.
 - PRs ≤ ~400 lines diff. Include a "Test plan" section. CI (typecheck + lint + tests + coverage) must pass.
 - Squash-merge only. Delete branch after merge.
-
-## Engineering principles
-
-- TDD for new modules; regression test for every bug fix, referencing the issue or symptom in the test name.
-- YAGNI + KISS over premature abstraction. DRY only after 3 occurrences.
-- Hexagonal ports/adapters for every external integration (CLI reviewer, HTTP reviewer, filesystem).
-- Trunk-based dev; short-lived branches (< 48 h).
-- Any change to an architecture invariant requires an ADR under `_decisions/ADR-NNNN-*.md`.
-
-## Agent execution
-
-- Default: single-agent ReAct with `maxTurns ≈ 8`.
-- Spawn sub-agents only for: (a) parallel read-only review (security / tests / perf) while the main agent edits, or (b) isolated-context exploration over many files.
-- Never run autonomous loops without a hard turn or token budget.
-- Use a Plan or Explore subagent for any change touching > 3 files before editing.
-
-## Self-improvement constraints
-
-- NEVER edit `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or `_decisions/*` directly without explicit user approval.
-- To propose updates: open a PR on `agent/propose-<topic>` with a single commit and a one-paragraph rationale.
-- Auto-memory may live outside the repo (e.g. `~/.claude/projects/**`); never inside it.
-
-## GitHub delivery protocol
-
-- Write all GitHub-facing titles, bodies, comments, reviews, labels, field values, and handoffs in English.
-- Start from the assigned issue, its parent Outcome, and Project fields; GitHub holds delivery state while this repository holds code, specifications, and decisions.
-- On every issue or PR a durable AI session creates or materially changes, add `AI session: <Harness> | ID: <session-id> | Model: <resolved-model> | Effort: <resolved-effort> | Role: <role>`; never guess values or paste transcripts/secrets.
-- Put full provenance and the handoff on the session's primary item; other touched items use the compact line and link back. One parent-Outcome summary covers field-only weekly batches.
-- At a material boundary publish `Result`, `Evidence`, `Blocker`, and one `Next action`, then update the shared GitHub state.
-
-## When in doubt
-
-- Read first (`Read`, `grep`, `rg`). Do not invent file paths, function names, or library APIs.
-- Ask a concise clarifying question rather than guess.
-- If a change touches an architecture invariant, draft an ADR before coding.
-
-## Out of scope (today)
-
-- Code/PR review (planned for v0.2+).
-- Execution of the plan being reviewed.
-- Git operations from inside the tool.
-- UI, SaaS, DB, cloud sync.
-- Windows support before v0.5.
-
-## Reporting contract
-
-At the end of any non-trivial task, report:
-- Files changed.
-- Commands run (build / test / lint / coverage).
-- Validation status (pass / fail per check).
-- Unresolved risks.
-- Assumptions that remain unverified.
+- A regression test goes with every bug fix and names the issue or the symptom.
+- A change to an architecture invariant needs an ADR in `_decisions/ADR-NNNN-*.md`, approved by a maintainer. Edits to an existing ADR, `AGENTS.md`, `CLAUDE.md` or `GEMINI.md` need the same approval.
+- External integrations (CLI reviewer, HTTP reviewer, filesystem) sit behind an interface.
+- Write issues, pull requests and commits in English.
