@@ -35,10 +35,10 @@ describe("distribution metadata", () => {
 
   it("keeps vulnerable release and MCPB dependency versions excluded", () => {
     expect(pkg.dependencies["@modelcontextprotocol/sdk"]).toBe("^1.30.0");
-    expect(lock.packages["node_modules/@modelcontextprotocol/sdk"].version).toBe("1.30.0");
-    expect(lock.packages["node_modules/@hono/node-server"].version).toBe("2.0.12");
-    expect(lock.packages["node_modules/body-parser"].version).toBe("2.3.0");
-    expect(lock.packages["node_modules/fast-uri"].version).toBe("3.1.7");
+    expect(lock.packages["node_modules/@modelcontextprotocol/sdk"].version).toBe("1.32.3");
+    expect(lock.packages["node_modules/@hono/node-server"].version).toBe("2.1.13");
+    expect(lock.packages["node_modules/body-parser"].version).toBe("2.4.0");
+    expect(lock.packages["node_modules/fast-uri"].version).toBe("3.1.9");
     expect(pkg.overrides).toEqual({ "external-editor": { tmp: "0.2.7" } });
     expect(lock.packages["node_modules/tmp"].version).toBe("0.2.7");
   });
